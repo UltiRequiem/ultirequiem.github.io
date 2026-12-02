@@ -6,14 +6,14 @@
   "description": "Eliaz Bobadilla's libraries and apps, rebuilt daily from GitHub and npm.",
   "scripts": {
     "catalog": "node scripts/build-catalog.mjs",
-    "dev": "pnpm catalog && astro dev",
-    "build": "pnpm catalog && astro build",
+    "dev": "pnpm run catalog && astro dev",
+    "build": "pnpm run catalog && astro build",
     "preview": "astro preview",
-    "check": "pnpm catalog && astro check"
+    "check": "pnpm run catalog && astro check"
   },
   "packageManager": "pnpm@12.6.0",
   "dependencies": {
-    "astro": "^7.4.12"
+    "astro": "^7.4.13"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
