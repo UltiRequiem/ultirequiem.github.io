@@ -28,10 +28,27 @@ const ghHeaders = { ...UA, Accept: "application/vnd.github+json", ...(TOKEN ? { 
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function github(url) {
-  const res = await fetch(url, { headers: ghHeaders });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+// GitHub sometimes answers CI runners with a passing 403, so give it a few tries before failing the build
+async function github(url, tries = 5) {
+  let lastError;
+  for (let attempt = 0; attempt < tries; attempt++) {
+    let wait = 2000 * 2 ** attempt;
+    try {
+      const res = await fetch(url, { headers: ghHeaders });
+      if (res.ok) return await res.json();
+      // the body says why (rate limit, permissions...), which the status alone doesn't
+      lastError = new Error(`${res.status} ${url}: ${(await res.text()).slice(0, 300)}`);
+      if (![403, 429].includes(res.status) && res.status < 500) throw Object.assign(lastError, { permanent: true });
+      wait = Math.max(wait, Number(res.headers.get("retry-after") ?? 0) * 1000);
+    } catch (error) {
+      if (error.permanent) throw error;
+      lastError = error;
+    }
+    if (attempt === tries - 1) break;
+    console.warn(`GitHub request failed, retrying: ${lastError.message}`);
+    await sleep(Math.min(wait, 60000));
+  }
+  throw lastError;
 }
 
 async function publicJson(url, tries = 7) {
