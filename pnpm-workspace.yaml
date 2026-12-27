@@ -1,0 +1,5 @@
+# Security fixes svgo (through astro) doesn't pick up yet: domutils >=4.1.0 comes with css-select 7,
+# and css-what has to be >=8.1.0. Drop these once svgo depends on them itself.
+overrides:
+  css-select@^6: ^7.0.0
+  css-what@^7: ^8.1.0
